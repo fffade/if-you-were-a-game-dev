@@ -1,3 +1,18 @@
+
+// TODO: Move configuration to separate file
+const config = {
+  initialLines: 100,
+  linesGrowthByProject: 1.2,
+  hydrationStatuses: {
+    1.01: "Overhydrated",
+    0.8: "Healthy",
+    0.5: "Mildly Dehydrated",
+    0.2: "Thirsty",
+    0.01: "Severely Dehydrated",
+    0: "Unconscious"
+  }
+};
+
 const gameState =
 {
   phase: 0,
@@ -10,7 +25,7 @@ const gameState =
   stats: {
     hydrationLevel: 0,
     hydrationStatus: "",
-    codingEfficiency: 1.0
+    codingEfficiency: 0.0
   }
 };
 
@@ -54,7 +69,7 @@ function updateTerminalUI()
   }
 }
 
-// Attachs a UI element (HTML) to the game stats
+// Attaches a UI element (HTML) to the game stats
 const updateUIFns = [];
 function bindElement(elementId, getStat) {
   const el = document.getElementById(elementId);
@@ -62,13 +77,18 @@ function bindElement(elementId, getStat) {
     updateUIFns.push(() => {
       const newVal = getStat();
       // Only update the DOM if the value actually changed (saves CPU)
-      if (el.innerHTML !== newVal.toString()) {
-        el.innerHTML = newVal;
+      if (el.textContent !== newVal.toString()) {
+        el.textContent = newVal;
       }
     });
   } else {
     console.warn(`Could not find element: ${elementId}`);
   }
+}
+
+// Binds an element to update the UI with a function
+function bindElementToFn(elementId, fn) {
+  updateUIFns.push(() => fn(document.getElementById(elementId)));
 }
 
 // Binds an action button to a function
@@ -86,17 +106,58 @@ function updateUI() {
 /* Game functions */
 // Adds to the current project lines written
 function writeCode() {
-  gameState.project.linesWritten++;
+  gameState.project.linesWritten += Math.floor(1 * gameState.stats.codingEfficiency); // TODO: Player will have personal multiplier
+
+  // Once the project is complete, start a new one
+  if(gameState.project.linesWritten >= gameState.project.linesNeeded)
+    newProject();
+
+  updateUI();
+}
+
+function updateHydrationStatus() {
+  // Update hydration status to match current percentage
+  let status = Object.values(config.hydrationStatuses)[0]; // Fall-back to first
+  let levels = Object.keys(config.hydrationStatuses).sort((a, b) => b - a);
+  for(let i = 0; i < levels.length; i++) {
+    const threshold = parseFloat(levels[i]);
+    if(gameState.stats.hydrationLevel >= threshold) {
+      status = config.hydrationStatuses[threshold];
+      console.log(gameState.stats.hydrationLevel + " vs . " + threshold);
+      break;
+    }
+  }
+  gameState.stats.hydrationStatus = status;
+}
+
+// Manually hydrate the body a bit
+function hydrate(amount) {
+  gameState.stats.hydrationLevel += amount;
+  updateHydrationStatus();
+  updateUI();
+}
+
+// Loop function that slowly decrements players hydration level
+function dehydrate(forceAll = false) {
+  // Force dehydrate to min?
+  const decrement = forceAll ? 100 : 0;// TODO: Standard dehydration value
+  gameState.stats.hydrationLevel = Math.max(0, gameState.stats.hydrationLevel - decrement);
+
+  updateHydrationStatus();
   updateUI();
 }
 
 // Begins a new project and advances project index
 function newProject() {
   gameState.project.index++;
+  console.log("New project has started: index " + gameState.project.index);
+
   gameState.project.title = generateProjectName();
-  gameState.project.linesNeeded = 100;
+  gameState.project.linesNeeded = config.initialLines * Math.pow(config.linesGrowthByProject, gameState.project.index);
   gameState.project.linesWritten = 0;
   updateUI();
+
+  addTerminalEntry(`You started coding a new project called "${gameState.project.title}".`);
 }
 
 
@@ -104,12 +165,17 @@ function newProject() {
 bindElement('project-title', () => gameState.project.title);
 bindElement('lines-written', () => gameState.project.linesWritten);
 bindElement('lines-needed', () => gameState.project.linesNeeded);
-bindElement('hydration-level', () => gameState.stats.hydrationLevel);
+bindElement('hydration-level', () => Math.round(gameState.stats.hydrationLevel * 100));
 bindElement('hydration-status', () => gameState.stats.hydrationStatus);
-bindElement('coding-efficiency', () => gameState.stats.codingEfficiency);
+bindElement('coding-efficiency', () => gameState.stats.codingEfficiency + "x");
 
 bindButton('write-code', writeCode);
+bindButton('drink-water', () => { hydrate(0.1); }); // LATER
 
-newProject();
+bindElementToFn('write-code', (btn) => btn.classList.toggle('disabled', gameState.stats.codingEfficiency === 0));
+bindElementToFn('coding-efficiency', (el) => el.classList.toggle('warning', gameState.stats.codingEfficiency === 0));
+
+/* Welcome */
 addTerminalEntry("Welcome to If You Were a Game Dev! A small indie side-project, courtesy of fffadedev.");
-addTerminalEntry("To begin, start coding a project by pressing 'Write Code'.");
+newProject();
+dehydrate(true);
