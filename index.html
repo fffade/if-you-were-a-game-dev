@@ -1,0 +1,59 @@
+<!doctype html>
+<html class="no-js" lang="">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="">
+
+  <meta property="og:title" content="">
+  <meta property="og:type" content="">
+  <meta property="og:url" content="">
+  <meta property="og:image" content="">
+  <meta property="og:image:alt" content="">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#fafafa">
+</head>
+
+<body>
+
+  <h3>If You Were a Game Dev</h3>
+  <h5>an idle simulator</h5>
+  <hr>
+
+  <div class="game-wrapper">
+
+    <div id="terminal" class="terminal-wrapper">
+      <p class="terminal-entry">> You are severely underhydrated and have passed out. Drink water to begin coding again.</p>
+    </div>
+
+    <div class="col">
+      <div id="current-project" class="cell">
+        <h4 class="cell-header">Current Project</h4>
+        <p class="element">Title of Project: <span id="project-title" class="element-value">Gooning Simulator 2026</span></p>
+        <p class="element">Code Written: <span id="lines-written" class="element-value">0</span> / <span id="lines-needed" class="element-value">100 lines completed</span></p>
+        <button id="write-code" class="action-button">Write Code</button>
+      </div>
+
+      <div id="hydration" class="cell">
+        <h4 class="cell-header">Personal Stats</h4>
+        <p class="element">Hydration: <span id="hydration-level" class="element-value">0</span>%</p>
+        <p class="element">Status: <span id="hydration-status" class="element-value">Unconscious</span></p>
+        <p class="element">Coding Efficiency: <span id="coding-efficiency" class="element-value">0.0</span>x</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="./js/app.js" defer></script>
+
+</body>
+
+</html>
